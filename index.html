@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atelier de Mathématiques — Parcours & Évaluation</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --primary: #1e40af;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --ok: #15803d;
+      --ok-bg: #f0fdf4;
+      --err: #b91c1c;
+      --err-bg: #fef2f2;
+    }
+    * { box-sizing: border-box; font-family: "Inter", system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 28px 20px;
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulseSoft {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.02); }
+    }
+    .anim-in {
+      animation: fadeSlideUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .app {
+      max-width: 940px;
+      margin: 0 auto;
+    }
+    .setup-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 36px 32px;
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.05);
+      animation: fadeSlideUp 0.4s ease both;
+    }
+    .setup-step { display: none; }
+    .setup-step.active { display: block; animation: fadeSlideUp 0.3s ease both; }
+    .setup-title { margin: 0 0 8px; font-size: 26px; font-weight: 800; }
+    .setup-sub { margin: 0 0 24px; color: var(--muted); font-size: 15px; }
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .choice-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.14s, border-color 0.14s, background 0.14s;
+    }
+    .choice-btn:hover { transform: translateY(-2px); border-color: var(--primary); }
+    .choice-btn.selected {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .setup-bar {
+      height: 6px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+    .setup-bar-fill {
+      height: 100%;
+      width: 50%;
+      background: var(--primary);
+      transition: width 0.3s ease;
+    }
+
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 18px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .brand h1 { margin: 0; font-size: 22px; font-weight: 800; }
+    .brand p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+    .metrics { display: flex; gap: 10px; flex-wrap: wrap; }
+    .metric {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      transition: transform 0.2s;
+    }
+    .metric.bump { animation: pulseSoft 0.28s ease; }
+    .metric span { color: var(--primary); }
+
+    .topics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .topic-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.14s, border-color 0.14s, background 0.14s;
+    }
+    .topic-btn:hover { transform: translateY(-1px); border-color: #94a3b8; }
+    .topic-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      animation: fadeSlideUp 0.3s ease both;
+    }
+    .subbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .badge {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+    .exercise {
+      font-size: 30px;
+      font-weight: 800;
+      margin: 10px 0 22px;
+      line-height: 1.35;
+      animation: fadeSlideUp 0.25s ease both;
+    }
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    input[type="text"], input[type="number"] {
+      width: 240px;
+      padding: 11px 14px;
+      font-size: 18px;
+      font-weight: 700;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      outline: none;
+    }
+    input:focus { border-color: var(--primary); }
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s, opacity 0.15s;
+    }
+    button:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-accent {
+      background: #0f172a;
+      color: #ffffff;
+    }
+    .feedback {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      display: none;
+      animation: fadeSlideUp 0.2s ease both;
+    }
+    .feedback.ok { display: block; background: var(--ok-bg); color: var(--ok); }
+    .feedback.err { display: block; background: var(--err-bg); color: var(--err); }
+    .feedback.info { display: block; background: var(--primary-soft); color: var(--primary); }
+
+    .bilan-fullscreen {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      background: var(--bg);
+      overflow-y: auto;
+      padding: 36px 24px;
+      animation: fadeSlideUp 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .bilan-fullscreen.open { display: block; }
+    .bilan-wrap {
+      max-width: 920px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 34px 32px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+      animation: fadeSlideUp 0.36s ease both;
+    }
+    .bilan-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    .timer-pill {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: 0.03em;
+    }
+    .timer-pill.urgent {
+      background: #b91c1c;
+      animation: pulseSoft 0.7s infinite;
+    }
+    .bilan-context {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .bilan-question {
+      font-size: 30px;
+      font-weight: 800;
+      margin: 12px 0 24px;
+      line-height: 1.35;
+      animation: fadeSlideUp 0.25s ease both;
+    }
+    .bilan-score {
+      font-size: 44px;
+      font-weight: 900;
+      color: var(--primary);
+      margin: 10px 0;
+    }
+
+    .full-menu {
+      display: none;
+      margin-top: 22px;
+      padding: 24px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      animation: fadeSlideUp 0.28s ease both;
+    }
+    .full-menu.open { display: block; }
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-top: 14px;
+    }
+    .menu-section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .menu-section h3 { margin: 0 0 10px; font-size: 15px; font-weight: 800; }
+    .btn-stack { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn-rec { background: #dc2626; color: #fff; }
+    .btn-play { background: #15803d; color: #fff; }
+    .btn-loop { background: #0f172a; color: #fff; }
+    .btn-play:disabled, .btn-loop:disabled { opacity: 0.4; cursor: not-allowed; }
+    .rec-status { font-size: 13px; color: var(--muted); font-weight: 600; margin-top: 10px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="setup-card" id="setupCard">
+      <div class="setup-bar"><div class="setup-bar-fill" id="setupBarFill"></div></div>
+
+      <div class="setup-step active" id="stepAge">
+        <h2 class="setup-title">Quel âge as-tu ?</h2>
+        <p class="setup-sub">Nous adaptons le rythme et la présentation de tes exercices.</p>
+        <div class="choice-grid" id="ageChoices">
+          <button class="choice-btn" data-age="9">8 – 10 ans</button>
+          <button class="choice-btn" data-age="12">11 – 13 ans</button>
+          <button class="choice-btn" data-age="15">14 – 16 ans</button>
+          <button class="choice-btn" data-age="18">17 ans et +</button>
+        </div>
+        <button class="btn-primary" id="toLevelBtn">Continuer</button>
+      </div>
+
+      <div class="setup-step" id="stepLevel">
+        <h2 class="setup-title">Quel est ton niveau en mathématiques ?</h2>
+        <p class="setup-sub">Choisis ton profil pour calibrer les calculs et l'évaluation.</p>
+        <div class="choice-grid" id="levelChoices">
+          <button class="choice-btn" data-profile="debutant">Débutant</button>
+          <button class="choice-btn" data-profile="intermediaire">Intermédiaire</button>
+          <button class="choice-btn" data-profile="avance">Avancé</button>
+          <button class="choice-btn" data-profile="expert">Expert</button>
+        </div>
+        <div class="controls">
+          <button class="btn-secondary" id="backAgeBtn">Retour</button>
+          <button class="btn-primary" id="startAppBtn">Accéder aux exercices</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="mainApp" class="hidden">
+      <header class="anim-in">
+        <div class="brand">
+          <h1>Atelier de Mathématiques</h1>
+          <p id="profileSummary">Profil configuré</p>
+        </div>
+        <div class="metrics">
+          <div class="metric" id="mLevel">Niveau : <span id="levelVal">-</span></div>
+          <div class="metric" id="mScore">Score : <span id="scoreVal">0</span></div>
+          <div class="metric" id="mDone">Exercices : <span id="doneVal">0</span></div>
+        </div>
+      </header>
+
+      <div class="topics anim-in" id="topicsBar"></div>
+
+      <div class="panel">
+        <div class="subbar">
+          <span id="ruleHint"></span>
+          <span class="badge" id="modeBadge">Entraînement</span>
+        </div>
+        <div class="exercise" id="exerciseText"></div>
+
+        <div class="controls">
+          <input type="text" id="answerInput" placeholder="Réponse..." autocomplete="off" />
+          <button class="btn-primary" id="submitBtn">Valider</button>
+          <button class="btn-secondary" id="skipBtn">Exercice suivant</button>
+          <button class="btn-accent" id="startBilanBtn">Lancer le bilan</button>
+        </div>
+
+        <div class="feedback" id="feedbackBox"></div>
+
+        <div class="full-menu" id="fullMenu">
+          <div class="subbar" style="margin-bottom:0;">
+            <strong>Panneau de contrôle complet (/menu)</strong>
+            <button class="btn-secondary" id="closeMenuBtn">Fermer</button>
+          </div>
+
+          <div class="menu-grid">
+            <div class="menu-section">
+              <h3>Audio (3 secondes)</h3>
+              <div class="rec-status" id="recStatus">Prêt pour capture 3s.</div>
+              <div class="btn-stack" style="margin-top:10px;">
+                <button class="btn-rec" id="recBtn">Enregistrer (3s)</button>
+                <button class="btn-play" id="playBtn" disabled>Lire</button>
+                <button class="btn-loop" id="loopBtn" disabled>Boucle : OFF</button>
+                <button class="btn-secondary" id="stopAllBtn">Stop tout</button>
+              </div>
+            </div>
+
+            <div class="menu-section">
+              <h3>Progression & Niveaux</h3>
+              <div class="btn-stack">
+                <button class="btn-primary" id="lvlPlus1Btn">+1 Niveau</button>
+                <button class="btn-primary" id="lvlPlus5Btn">+5 Niveaux</button>
+                <button class="btn-secondary" id="win1Btn">Valider 1 exo</button>
+                <button class="btn-secondary" id="win5Btn">Valider 5 exos</button>
+                <button class="btn-accent" id="autoCycleBtn">Boucle exos : OFF</button>
+              </div>
+            </div>
+
+            <div class="menu-section">
+              <h3>Navigation & Bilan</h3>
+              <div class="btn-stack">
+                <button class="btn-primary" id="menuLaunchBilanBtn">Lancer bilan</button>
+                <button class="btn-secondary" id="reopenSetupBtn">Refaire configuration</button>
+                <button class="btn-secondary" id="reloadPageBtn">Recharger (P)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ÉCRAN PLEIN ÉCRAN DU BILAN -->
+  <div class="bilan-fullscreen" id="bilanScreen">
+    <div class="bilan-wrap">
+      <div class="bilan-topbar">
+        <div>
+          <strong style="font-size:20px;" id="bilanTrackLabel">Épreuve d'évaluation</strong>
+          <div style="font-size:13px;color:var(--muted);" id="bilanSubTrack">Évaluation calibrée</div>
+        </div>
+        <div class="controls">
+          <div class="timer-pill" id="bilanTimer">04:00</div>
+          <button class="btn-secondary" id="bilanQuitBtn">Quitter le bilan</button>
+        </div>
+      </div>
+
+      <div id="bilanRunView">
+        <div class="bilan-context" id="bilanStepLabel">Exercice en cours</div>
+        <div class="bilan-question" id="bilanQuestion"></div>
+        <div class="controls">
+          <input type="text" id="bilanInput" placeholder="Réponse..." autocomplete="off" />
+          <button class="btn-primary" id="bilanValidateBtn">Valider</button>
+          <button class="btn-secondary" id="bilanPassBtn">Passer</button>
+        </div>
+        <div class="feedback" id="bilanFeedback"></div>
+      </div>
+
+      <div id="bilanEndView" class="hidden">
+        <div style="font-size:14px;color:var(--muted);font-weight:700;" id="bilanEndTrack"></div>
+        <div class="bilan-score" id="bilanFinalNote">0 / 100</div>
+        <p id="bilanSummaryText" style="font-size:15px;color:var(--muted);margin:0 0 22px;"></p>
+        <div class="controls">
+          <button class="btn-primary" id="bilanRetryBtn">Nouveau bilan</button>
+          <button class="btn-secondary" id="bilanExitEndBtn">Quitter le bilan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const TOPICS = [
+      { id: "vars", label: "Variables (x, y)", rule: "Remplace chaque variable par sa valeur puis calcule." },
+      { id: "mul", label: "Tables (≤ 12)", rule: "Tables de multiplication jusqu'à 12 et facteurs manquants." },
+      { id: "add", label: "Additions (≤ 500)", rule: "Sommes et compléments avec des nombres jusqu'à 500." },
+      { id: "prio", label: "Priorités", rule: "Parenthèses d'abord, puis multiplications, puis additions/soustractions." },
+      { id: "eq", label: "Équations", rule: "Trouve la valeur de x qui vérifie l'égalité." }
+    ];
+
+    const PROFILE_BASE = {
+      debutant: { minLvl: 1, maxLvl: 4, multCap: 6, addCap: 150, hiddenInit: 22 },
+      intermediaire: { minLvl: 3, maxLvl: 8, multCap: 9, addCap: 300, hiddenInit: 50 },
+      avance: { minLvl: 6, maxLvl: 12, multCap: 12, addCap: 500, hiddenInit: 74 },
+      expert: { minLvl: 9, maxLvl: 18, multCap: 12, addCap: 500, hiddenInit: 90 }
+    };
+
+    const DB_NAME = "atelier_math_v4_db";
+    const STORE_NAME = "clips";
+    const CLIP_KEY = "audio_3s";
+
+    // Note interne cachée (jamais affichée directement) : pilote la difficulté et le format d'épreuve
+    const hiddenRating = {
+      score: 48
+    };
+
+    const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+
+    const state = {
+      age: 12,
+      profile: "intermediaire",
+      topicIdx: 0,
+      level: rand(2, 9), // Jamais 0, aléatoire dès l'initialisation
+      score: rand(20, 140), // Score initial aléatoire réaliste
+      done: rand(3, 18), // Exercices déjà effectués aléatoires
+      ans: 0,
+      explain: "",
+      autoTimer: null,
+      audioBlob: null,
+      activeAudio: null,
+      looping: false,
+      recording: false,
+      bilan: {
+        active: false,
+        secondsLeft: 240,
+        intervalId: null,
+        step: 0,
+        maxSteps: 12,
+        pointsEarned: 0,
+        pointsPossible: 0,
+        tier: "socles",
+        currentAns: 0,
+        currentExplain: ""
+      }
+    };
+
+    const el = {
+      setupCard: document.getElementById("setupCard"),
+      setupBarFill: document.getElementById("setupBarFill"),
+      stepAge: document.getElementById("stepAge"),
+      stepLevel: document.getElementById("stepLevel"),
+      ageChoices: document.getElementById("ageChoices"),
+      levelChoices: document.getElementById("levelChoices"),
+      toLevelBtn: document.getElementById("toLevelBtn"),
+      backAgeBtn: document.getElementById("backAgeBtn"),
+      startAppBtn: document.getElementById("startAppBtn"),
+      mainApp: document.getElementById("mainApp"),
+      profileSummary: document.getElementById("profileSummary"),
+      levelVal: document.getElementById("levelVal"),
+      scoreVal: document.getElementById("scoreVal"),
+      doneVal: document.getElementById("doneVal"),
+      mLevel: document.getElementById("mLevel"),
+      mScore: document.getElementById("mScore"),
+      mDone: document.getElementById("mDone"),
+      topicsBar: document.getElementById("topicsBar"),
+      ruleHint: document.getElementById("ruleHint"),
+      modeBadge: document.getElementById("modeBadge"),
+      exerciseText: document.getElementById("exerciseText"),
+      answerInput: document.getElementById("answerInput"),
+      submitBtn: document.getElementById("submitBtn"),
+      skipBtn: document.getElementById("skipBtn"),
+      feedbackBox: document.getElementById("feedbackBox"),
+      startBilanBtn: document.getElementById("startBilanBtn"),
+      bilanScreen: document.getElementById("bilanScreen"),
+      bilanTrackLabel: document.getElementById("bilanTrackLabel"),
+      bilanSubTrack: document.getElementById("bilanSubTrack"),
+      bilanTimer: document.getElementById("bilanTimer"),
+      bilanQuitBtn: document.getElementById("bilanQuitBtn"),
+      bilanRunView: document.getElementById("bilanRunView"),
+      bilanStepLabel: document.getElementById("bilanStepLabel"),
+      bilanQuestion: document.getElementById("bilanQuestion"),
+      bilanInput: document.getElementById("bilanInput"),
+      bilanValidateBtn: document.getElementById("bilanValidateBtn"),
+      bilanPassBtn: document.getElementById("bilanPassBtn"),
+      bilanFeedback: document.getElementById("bilanFeedback"),
+      bilanEndView: document.getElementById("bilanEndView"),
+      bilanEndTrack: document.getElementById("bilanEndTrack"),
+      bilanFinalNote: document.getElementById("bilanFinalNote"),
+      bilanSummaryText: document.getElementById("bilanSummaryText"),
+      bilanRetryBtn: document.getElementById("bilanRetryBtn"),
+      bilanExitEndBtn: document.getElementById("bilanExitEndBtn"),
+      fullMenu: document.getElementById("fullMenu"),
+      closeMenuBtn: document.getElementById("closeMenuBtn"),
+      recStatus: document.getElementById("recStatus"),
+      recBtn: document.getElementById("recBtn"),
+      playBtn: document.getElementById("playBtn"),
+      loopBtn: document.getElementById("loopBtn"),
+      stopAllBtn: document.getElementById("stopAllBtn"),
+      lvlPlus1Btn: document.getElementById("lvlPlus1Btn"),
+      lvlPlus5Btn: document.getElementById("lvlPlus5Btn"),
+      win1Btn: document.getElementById("win1Btn"),
+      win5Btn: document.getElementById("win5Btn"),
+      autoCycleBtn: document.getElementById("autoCycleBtn"),
+      menuLaunchBilanBtn: document.getElementById("menuLaunchBilanBtn"),
+      reopenSetupBtn: document.getElementById("reopenSetupBtn"),
+      reloadPageBtn: document.getElementById("reloadPageBtn")
+    };
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          if (!req.result.objectStoreNames.contains(STORE_NAME)) {
+            req.result.createObjectStore(STORE_NAME);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveClip(blob) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).put(blob, CLIP_KEY);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function loadClip() {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readonly");
+        const req = tx.objectStore(STORE_NAME).get(CLIP_KEY);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function bumpMetric(box) {
+      box.classList.remove("bump");
+      void box.offsetWidth;
+      box.classList.add("bump");
+    }
+
+    function updateMetrics() {
+      if (state.level < 1) state.level = 1;
+      el.levelVal.textContent = state.level;
+      el.scoreVal.textContent = state.score;
+      el.doneVal.textContent = state.done;
+      bumpMetric(el.mLevel);
+      bumpMetric(el.mScore);
+      bumpMetric(el.mDone);
+    }
+
+    function showFeedback(type, msg) {
+      el.feedbackBox.className = `feedback ${type}`;
+      el.feedbackBox.textContent = msg;
+    }
+
+    function stopAudioPlayback() {
+      state.looping = false;
+      el.loopBtn.textContent = "Boucle : OFF";
+      if (state.activeAudio) {
+        state.activeAudio.pause();
+        state.activeAudio = null;
+      }
+    }
+
+    function refreshAudioButtons() {
+      const ok = Boolean(state.audioBlob) && !state.recording;
+      el.playBtn.disabled = !ok;
+      el.loopBtn.disabled = !ok;
+      if (state.audioBlob && !state.recording) {
+        el.recStatus.textContent = "Enregistrement disponible.";
+      }
+    }
+
+    function playStoredClip(loop = false) {
+      if (!state.audioBlob) return false;
+      if (state.activeAudio) {
+        state.activeAudio.pause();
+        state.activeAudio = null;
+      }
+      const url = URL.createObjectURL(state.audioBlob);
+      const audio = new Audio(url);
+      audio.loop = loop;
+      state.activeAudio = audio;
+      el.recStatus.textContent = loop ? "Lecture en boucle..." : "Lecture...";
+      audio.onended = () => {
+        if (!audio.loop) {
+          URL.revokeObjectURL(url);
+          state.activeAudio = null;
+          el.recStatus.textContent = "Lecture terminée.";
+        }
+      };
+      audio.play().catch(() => {});
+      return true;
+    }
+
+    async function record3s() {
+      if (state.recording) return;
+      stopAudioPlayback();
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const recorder = new MediaRecorder(stream);
+        const chunks = [];
+        state.recording = true;
+        el.recBtn.disabled = true;
+        el.playBtn.disabled = true;
+        el.loopBtn.disabled = true;
+
+        recorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) chunks.push(e.data);
+        };
+
+        recorder.onstop = async () => {
+          stream.getTracks().forEach((t) => t.stop());
+          const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
+          state.audioBlob = blob;
+          await saveClip(blob);
+          state.recording = false;
+          el.recBtn.disabled = false;
+          refreshAudioButtons();
+        };
+
+        let left = 3;
+        el.recStatus.textContent = `Capture audio... ${left}s`;
+        const iv = setInterval(() => {
+          left -= 1;
+          if (left > 0) el.recStatus.textContent = `Capture audio... ${left}s`;
+          else clearInterval(iv);
+        }, 1000);
+
+        recorder.start();
+        setTimeout(() => {
+          if (recorder.state !== "inactive") recorder.stop();
+        }, 3000);
+      } catch {
+        state.recording = false;
+        el.recBtn.disabled = false;
+        el.recStatus.textContent = "Micro indisponible.";
+      }
+    }
+
+    function generateExercise(topicId, diffOverride = null) {
+      const cfg = PROFILE_BASE[state.profile] || PROFILE_BASE.intermediaire;
+      const diff = diffOverride || Math.max(1, Math.min(5, Math.ceil(state.level / 3)));
+
+      if (topicId === "vars") {
+        const x = rand(2, Math.min(12, 5 + diff * 2));
+        const y = rand(2, Math.min(10, 4 + diff));
+        const c = rand(2, 10 + diff * 5);
+        const kind = rand(0, 3);
+        if (kind === 0) return { q: `Si x = ${x}, calcule ${c} + x`, a: c + x, ex: `${c} + ${x} = ${c + x}` };
+        if (kind === 1) return { q: `Si x = ${x}, calcule ${c} × x`, a: c * x, ex: `${c} × ${x} = ${c * x}` };
+        if (kind === 2) return { q: `Si x = ${x}, calcule 2x + ${c}`, a: 2 * x + c, ex: `2 × ${x} + ${c} = ${2 * x + c}` };
+        return { q: `Si x = ${x} et y = ${y}, calcule x + y`, a: x + y, ex: `${x} + ${y} = ${x + y}` };
+      }
+      if (topicId === "mul") {
+        const maxT = Math.min(12, Math.max(4, cfg.multCap - (5 - diff)));
+        const a = rand(1, maxT);
+        const b = rand(1, maxT);
+        if (rand(0, 1) === 0) return { q: `${a} × ${b} = ?`, a: a * b, ex: `${a} × ${b} = ${a * b}` };
+        return { q: `${a} × ? = ${a * b}`, a: b, ex: `${a * b} ÷ ${a} = ${b}` };
+      }
+      if (topicId === "add") {
+        const cap = Math.min(500, Math.max(80, Math.floor((cfg.addCap * diff) / 3)));
+        const a = rand(10, Math.max(20, cap - 10));
+        const b = rand(5, Math.max(10, 500 - a));
+        return { q: `${a} + ${b} = ?`, a: a + b, ex: `${a} + ${b} = ${a + b}` };
+      }
+      if (topicId === "prio") {
+        const a = rand(2, 6 + diff);
+        const b = rand(2, 6 + diff);
+        const c = rand(2, Math.min(9, 3 + diff));
+        if (rand(0, 1) === 0) return { q: `(${a} + ${b}) × ${c} = ?`, a: (a + b) * c, ex: `(${a + b}) × ${c} = ${(a + b) * c}` };
+        return { q: `${a} + ${b} × ${c} = ?`, a: a + b * c, ex: `${b} × ${c} = ${b * c}, + ${a} = ${a + b * c}` };
+      }
+      const x = rand(2, 8 + diff * 2);
+      const a = rand(2, Math.min(9, 2 + diff));
+      const b = rand(1, 6 + diff * 3);
+      if (rand(0, 1) === 0) return { q: `x + ${b} = ${x + b}   →   x = ?`, a: x, ex: `x = ${x}` };
+      return { q: `${a}x = ${a * x}   →   x = ?`, a: x, ex: `x = ${x}` };
+    }
+
+    function pickExamTier() {
+      const composite = hiddenRating.score + state.level * 3;
+      if (composite < 58) {
+        return {
+          code: "socles",
+          title: "Épreuve de synthèse — Niveau Socles",
+          sub: "Calcul numérique, numération, grandeurs et problèmes appliqués",
+          duration: 240
+        };
+      }
+      if (composite < 98) {
+        return {
+          code: "transition",
+          title: "Épreuve de synthèse — Niveau Transition",
+          sub: "Opérations combinées, périmètres/aires, proportions et expressions simples",
+          duration: 270
+        };
+      }
+      return {
+        code: "superieur",
+        title: "Épreuve de synthèse — Niveau Supérieur",
+        sub: "Expressions littérales, équations, priorités et raisonnements structurés",
+        duration: 300
+      };
+    }
+
+    function generateExamExercise(tierCode, step) {
+      if (tierCode === "socles") {
+        const type = step % 4;
+        if (type === 0) {
+          const a = rand(120, 340);
+          const b = rand(25, 500 - a);
+          return { q: `Un stock compte ${a} cahiers puis reçoit ${b} cahiers. Quel est le total ?`, a: a + b, ex: `${a} + ${b} = ${a + b}` };
+        }
+        if (type === 1) {
+          const t = rand(2, 10);
+          const m = rand(2, 12);
+          return { q: `${m} boîtes contiennent chacune ${t} jetons. Combien y a-t-il de jetons ?`, a: t * m, ex: `${m} × ${t} = ${t * m}` };
+        }
+        if (type === 2) {
+          const total = rand(60, 240);
+          const part = rand(15, total - 10);
+          return { q: `Complète l'égalité : ${part} + ? = ${total}`, a: total - part, ex: `${total} - ${part} = ${total - part}` };
+        }
+        const side = rand(3, 12);
+        return { q: `Quel est le périmètre d'un carré de ${side} cm de côté ?`, a: side * 4, ex: `4 × ${side} = ${side * 4} cm` };
+      }
+
+      if (tierCode === "transition") {
+        const type = step % 4;
+        if (type === 0) {
+          const a = rand(3, 9);
+          const b = rand(2, 8);
+          const c = rand(2, 6);
+          return { q: `Calcule : (${a} + ${b}) × ${c}`, a: (a + b) * c, ex: `(${a + b}) × ${c} = ${(a + b) * c}` };
+        }
+        if (type === 1) {
+          const x = rand(3, 12);
+          const add = rand(4, 18);
+          return { q: `Si x + ${add} = ${x + add}, que vaut x ?`, a: x, ex: `x = ${x}` };
+        }
+        if (type === 2) {
+          const a = rand(180, 360);
+          const b = rand(40, 500 - a);
+          const c = rand(10, 45);
+          return { q: `Calcule : ${a} + ${b} - ${c}`, a: a + b - c, ex: `${a + b} - ${c} = ${a + b - c}` };
+        }
+        const t1 = rand(4, 12);
+        const t2 = rand(3, 12);
+        return { q: `Calcule : ${t1} × ${t2} + 12`, a: t1 * t2 + 12, ex: `${t1 * t2} + 12 = ${t1 * t2 + 12}` };
+      }
+
+      const type = step % 4;
+      const x = rand(3, 14);
+      const a = rand(2, 9);
+      const b = rand(2, 16);
+      if (type === 0) {
+        return { q: `Résous : ${a}x + ${b} = ${a * x + b}   (valeur de x)`, a: x, ex: `${a}x = ${a * x}, donc x = ${x}` };
+      }
+      if (type === 1) {
+        return { q: `Si x = ${x}, évalue l'expression ${a}x - ${b}`, a: a * x - b, ex: `${a} × ${x} - ${b} = ${a * x - b}` };
+      }
+      if (type === 2) {
+        const p1 = rand(3, 11);
+        const p2 = rand(2, 10);
+        const m = rand(3, 9);
+        return { q: `Calcule : ${p1} + ${p2} × ${m}`, a: p1 + p2 * m, ex: `${p2} × ${m} = ${p2 * m}, + ${p1} = ${p1 + p2 * m}` };
+      }
+      return { q: `Si ${a}x = ${a * x}, combien vaut ${a}x + ${b} ?`, a: a * x + b, ex: `${a * x} + ${b} = ${a * x + b}` };
+    }
+
+    function formatTimer(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function stopBilanTimer() {
+      if (state.bilan.intervalId) {
+        clearInterval(state.bilan.intervalId);
+        state.bilan.intervalId = null;
+      }
+    }
+
+    function startBilanFullscreen() {
+      stopAutoLoop();
+      stopBilanTimer();
+
+      const track = pickExamTier();
+      state.bilan = {
+        active: true,
+        secondsLeft: track.duration,
+        intervalId: null,
+        step: 0,
+        maxSteps: 12,
+        pointsEarned: 0,
+        pointsPossible: 0,
+        tier: track.code,
+        currentAns: 0,
+        currentExplain: ""
+      };
+
+      el.bilanTrackLabel.textContent = track.title;
+      el.bilanSubTrack.textContent = track.sub;
+      el.bilanTimer.textContent = formatTimer(track.duration);
+      el.bilanTimer.classList.remove("urgent");
+      el.bilanEndView.classList.add("hidden");
+      el.bilanRunView.classList.remove("hidden");
+      el.bilanFeedback.className = "feedback";
+      el.bilanFeedback.textContent = "";
+      el.bilanScreen.classList.add("open");
+
+      loadBilanStep();
+
+      state.bilan.intervalId = setInterval(() => {
+        if (!state.bilan.active) return;
+        state.bilan.secondsLeft -= 1;
+        el.bilanTimer.textContent = formatTimer(Math.max(0, state.bilan.secondsLeft));
+        if (state.bilan.secondsLeft <= 30) {
+          el.bilanTimer.classList.add("urgent");
+        }
+        if (state.bilan.secondsLeft <= 0) {
+          endBilanFullscreen("Temps imparti écoulé.");
+        }
+      }, 1000);
+    }
+
+    function loadBilanStep() {
+      const b = state.bilan;
+      if (b.step >= b.maxSteps) {
+        endBilanFullscreen("Épreuve terminée.");
+        return;
+      }
+      const item = generateExamExercise(b.tier, b.step);
+      b.currentAns = item.a;
+      b.currentExplain = item.ex;
+      el.bilanStepLabel.textContent = `Question ${b.step + 1}`;
+      el.bilanQuestion.style.animation = "none";
+      void el.bilanQuestion.offsetWidth;
+      el.bilanQuestion.style.animation = "fadeSlideUp 0.25s ease both";
+      el.bilanQuestion.textContent = item.q;
+      el.bilanInput.value = "";
+      el.bilanInput.focus();
+    }
+
+    function submitBilanAnswer(passed = false) {
+      const b = state.bilan;
+      if (!b.active) return;
+
+      b.pointsPossible += 1;
+      if (passed) {
+        hiddenRating.score = Math.max(0, hiddenRating.score - 4);
+        el.bilanFeedback.className = "feedback info";
+        el.bilanFeedback.textContent = `Passé — correction : ${b.currentExplain}`;
+      } else {
+        const raw = el.bilanInput.value.trim();
+        if (raw === "") {
+          b.pointsPossible -= 1;
+          return;
+        }
+        const val = Number(raw);
+        if (val === b.currentAns) {
+          b.pointsEarned += 1;
+          state.score += rand(10, 20);
+          state.done += 1;
+          hiddenRating.score = Math.min(120, hiddenRating.score + 6);
+          updateMetrics();
+          el.bilanFeedback.className = "feedback ok";
+          el.bilanFeedback.textContent = `Correct — ${b.currentExplain}`;
+        } else {
+          hiddenRating.score = Math.max(0, hiddenRating.score - 4);
+          el.bilanFeedback.className = "feedback err";
+          el.bilanFeedback.textContent = `Incorrect — ${b.currentExplain}`;
+        }
+      }
+
+      b.step += 1;
+      if (b.step >= b.maxSteps) {
+        endBilanFullscreen("Épreuve terminée.");
+      } else {
+        loadBilanStep();
+      }
+    }
+
+    function endBilanFullscreen(reason) {
+      const b = state.bilan;
+      b.active = false;
+      stopBilanTimer();
+
+      const denom = Math.max(1, b.pointsPossible);
+      const sur100 = Math.round((b.pointsEarned / denom) * 100);
+      if (sur100 >= 70) {
+        state.level += rand(1, 2);
+        updateMetrics();
+      }
+
+      el.bilanRunView.classList.add("hidden");
+      el.bilanEndView.classList.remove("hidden");
+      el.bilanEndTrack.textContent = `${reason} · Volet : ${b.tier}`;
+      el.bilanFinalNote.textContent = `${sur100} / 100`;
+      el.bilanSummaryText.textContent =
+        sur100 >= 75
+          ? "Résultat satisfaisant : les compétences visées sont maîtrisées."
+          : sur100 >= 50
+            ? "Résultat intermédiaire : certaines notions méritent encore d'être consolidées."
+            : "Résultat en cours de consolidation : poursuis l'entraînement ciblé.";
+    }
+
+    function quitBilanFullscreen() {
+      state.bilan.active = false;
+      stopBilanTimer();
+      el.bilanScreen.classList.remove("open");
+      el.answerInput.focus();
+    }
+
+    function loadExercise(clearMsg = true) {
+      const t = TOPICS[state.topicIdx];
+      const item = generateExercise(t.id);
+      state.ans = item.a;
+      state.explain = item.ex;
+      el.ruleHint.textContent = t.rule;
+      el.exerciseText.style.animation = "none";
+      void el.exerciseText.offsetWidth;
+      el.exerciseText.style.animation = "fadeSlideUp 0.25s ease both";
+      el.exerciseText.textContent = item.q;
+      el.answerInput.value = "";
+      if (clearMsg) {
+        el.feedbackBox.className = "feedback";
+        el.feedbackBox.textContent = "";
+      }
+      el.answerInput.focus();
+    }
+
+    function renderTopics() {
+      el.topicsBar.innerHTML = "";
+      TOPICS.forEach((t, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "topic-btn" + (idx === state.topicIdx ? " active" : "");
+        btn.textContent = t.label;
+        btn.onclick = () => {
+          state.topicIdx = idx;
+          renderTopics();
+          loadExercise(true);
+        };
+        el.topicsBar.appendChild(btn);
+      });
+    }
+
+    function stopAutoLoop() {
+      if (state.autoTimer) {
+        clearInterval(state.autoTimer);
+        state.autoTimer = null;
+        el.autoCycleBtn.textContent = "Boucle exos : OFF";
+        el.modeBadge.textContent = "Entraînement";
+      }
+    }
+
+    function completeExerciseFake(count = 1) {
+      const gain = count * rand(12, 24);
+      state.done += count;
+      state.score += gain;
+      state.level += count >= 5 ? rand(1, 3) : (Math.random() < 0.5 ? 1 : 0);
+      hiddenRating.score = Math.min(120, hiddenRating.score + count * 4);
+      updateMetrics();
+      loadExercise(false);
+      showFeedback("ok", `Exercice validé (+${gain} pts) — ${state.explain}`);
+    }
+
+    function toggleFullMenu(forceState = null) {
+      const nextOpen = forceState !== null ? forceState : !el.fullMenu.classList.contains("open");
+      el.fullMenu.classList.toggle("open", nextOpen);
+      refreshAudioButtons();
+    }
+
+    function submitAnswer() {
+      const raw = el.answerInput.value.trim();
+      if (!raw) return;
+
+      if (raw.toLowerCase() === "/menu") {
+        el.answerInput.value = "";
+        toggleFullMenu();
+        return;
+      }
+
+      if (!/^-?\d+(\.\d+)?$/.test(raw)) {
+        showFeedback("err", `Réponse invalide — correction : ${state.explain}`);
+        return;
+      }
+
+      const val = Number(raw);
+      if (val === state.ans) {
+        const gain = rand(10, 18);
+        state.done += 1;
+        state.score += gain;
+        hiddenRating.score = Math.min(120, hiddenRating.score + 5);
+        if (state.done % 4 === 0) state.level += 1;
+        updateMetrics();
+        loadExercise(false);
+        showFeedback("ok", `Exact (+${gain} pts) — ${state.explain}`);
+      } else {
+        hiddenRating.score = Math.max(0, hiddenRating.score - 3);
+        showFeedback("err", `Incorrect — ${state.explain}`);
+      }
+    }
+
+    el.ageChoices.addEventListener("click", (e) => {
+      const btn = e.target.closest(".choice-btn");
+      if (!btn) return;
+      state.age = Number(btn.dataset.age);
+      el.ageChoices.querySelectorAll(".choice-btn").forEach((b) => b.classList.remove("selected"));
+      btn.classList.add("selected");
+    });
+
+    el.levelChoices.addEventListener("click", (e) => {
+      const btn = e.target.closest(".choice-btn");
+      if (!btn) return;
+      state.profile = btn.dataset.profile;
+      el.levelChoices.querySelectorAll(".choice-btn").forEach((b) => b.classList.remove("selected"));
+      btn.classList.add("selected");
+    });
+
+    el.toLevelBtn.onclick = () => {
+      el.stepAge.classList.remove("active");
+      el.stepLevel.classList.add("active");
+      el.setupBarFill.style.width = "100%";
+    };
+
+    el.backAgeBtn.onclick = () => {
+      el.stepLevel.classList.remove("active");
+      el.stepAge.classList.add("active");
+      el.setupBarFill.style.width = "50%";
+    };
+
+    el.startAppBtn.onclick = () => {
+      const cfg = PROFILE_BASE[state.profile] || PROFILE_BASE.intermediaire;
+      state.level = rand(cfg.minLvl, cfg.maxLvl); // Jamais 0, aléatoire selon profil
+      state.done = rand(4, 24);
+      state.score = state.done * rand(10, 18) + rand(15, 65);
+      hiddenRating.score = cfg.hiddenInit + rand(-8, 12);
+      el.profileSummary.textContent = `Tranche ${state.age} ans · Profil ${state.profile}`;
+      el.setupCard.classList.add("hidden");
+      el.mainApp.classList.remove("hidden");
+      updateMetrics();
+      renderTopics();
+      loadExercise(true);
+    };
+
+    el.submitBtn.onclick = submitAnswer;
+    el.skipBtn.onclick = () => loadExercise(true);
+    el.answerInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        submitAnswer();
+      }
+    });
+
+    el.startBilanBtn.onclick = startBilanFullscreen;
+    el.menuLaunchBilanBtn.onclick = () => {
+      toggleFullMenu(false);
+      startBilanFullscreen();
+    };
+    el.bilanValidateBtn.onclick = () => submitBilanAnswer(false);
+    el.bilanPassBtn.onclick = () => submitBilanAnswer(true);
+    el.bilanInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        submitBilanAnswer(false);
+      }
+    });
+    el.bilanQuitBtn.onclick = quitBilanFullscreen;
+    el.bilanExitEndBtn.onclick = quitBilanFullscreen;
+    el.bilanRetryBtn.onclick = startBilanFullscreen;
+
+    el.closeMenuBtn.onclick = () => toggleFullMenu(false);
+    el.recBtn.onclick = record3s;
+    el.playBtn.onclick = () => playStoredClip(false);
+    el.loopBtn.onclick = () => {
+      if (state.looping) {
+        stopAudioPlayback();
+        el.recStatus.textContent = "Boucle arrêtée.";
+      } else if (state.audioBlob) {
+        state.looping = true;
+        el.loopBtn.textContent = "Boucle : ON";
+        playStoredClip(true);
+      }
+    };
+    el.stopAllBtn.onclick = () => {
+      stopAudioPlayback();
+      stopAutoLoop();
+      el.recStatus.textContent = "Arrêt effectué.";
+    };
+    el.lvlPlus1Btn.onclick = () => {
+      state.level += 1;
+      hiddenRating.score = Math.min(120, hiddenRating.score + 8);
+      updateMetrics();
+      showFeedback("ok", `Niveau augmenté à ${state.level}.`);
+    };
+    el.lvlPlus5Btn.onclick = () => {
+      state.level += 5;
+      hiddenRating.score = Math.min(120, hiddenRating.score + 25);
+      updateMetrics();
+      showFeedback("ok", `Niveau augmenté à ${state.level}.`);
+    };
+    el.win1Btn.onclick = () => completeExerciseFake(1);
+    el.win5Btn.onclick = () => completeExerciseFake(5);
+    el.autoCycleBtn.onclick = () => {
+      if (state.autoTimer) {
+        stopAutoLoop();
+        showFeedback("info", "Boucle d'exercices arrêtée.");
+      } else {
+        el.autoCycleBtn.textContent = "Boucle exos : ON";
+        el.modeBadge.textContent = "Défilement auto";
+        completeExerciseFake(1);
+        state.autoTimer = setInterval(() => completeExerciseFake(1), 1600);
+      }
+    };
+    el.reopenSetupBtn.onclick = () => {
+      quitBilanFullscreen();
+      stopAutoLoop();
+      stopAudioPlayback();
+      el.mainApp.classList.add("hidden");
+      el.stepLevel.classList.remove("active");
+      el.stepAge.classList.add("active");
+      el.setupBarFill.style.width = "50%";
+      el.setupCard.classList.remove("hidden");
+    };
+    el.reloadPageBtn.onclick = () => window.location.reload();
+
+    document.addEventListener("keydown", (e) => {
+      const tag = document.activeElement && document.activeElement.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA") return;
+      if (e.key === "p" || e.key === "P") {
+        window.location.reload();
+      }
+    });
+
+    (async () => {
+      state.audioBlob = await loadClip().catch(() => null);
+      el.ageChoices.querySelector('[data-age="12"]').classList.add("selected");
+      el.levelChoices.querySelector('[data-profile="intermediaire"]').classList.add("selected");
+    })();
+  </script>
+</body>
+</html>
